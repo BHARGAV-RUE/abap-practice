@@ -1,0 +1,67 @@
+" VARIABLES AND SYSTEM FIELDS
+
+CLASS zcl_l2_variables_01 DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    INTERFACES if_oo_adt_classrun.
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_l2_variables_01 IMPLEMENTATION.
+  METHOD if_oo_adt_classrun~main.
+    " 1. CONSTANTS (Fixed business rules)
+    CONSTANTS: lc_gst_rate TYPE p LENGTH 3 DECIMALS 2 VALUE '0.18',
+               lc_currency TYPE c LENGTH 3 VALUE 'INR',
+               lc_discount TYPE p LENGTH 3 DECIMALS 2 VALUE '0.10'.
+
+    " 2. Explicit variable Declaration
+    DATA lv_base_price TYPE p LENGTH 8 DECIMALS 2 VALUE '2500.00'.
+
+    " 3. Inline Declaration (Modern ABAP)
+    DATA(lv_tax_amt) = lv_base_price * lc_gst_rate.
+    DATA(lv_final_amt) = lv_base_price + lv_tax_amt.
+    DATA lv_due_date TYPE d.
+    lv_due_date = sy-datum + 15.
+    DATA lv_discounted_price TYPE p LENGTH 8 DECIMALS 2.
+    lv_discounted_price = lv_base_price - ( lv_base_price * lc_discount ).
+
+    out->write( 'Lesson 2: VARIABLES AND SYSTEM FIELDS'
+    )->write( |Base Price: { lc_currency } { lv_base_price }|
+        )->write( |GST(18%): {  lc_currency } { lv_tax_amt }|
+        )->write( |Final amount: { lc_currency } { lv_final_amt }|
+        )->write( |---------------------------------------------------|
+        )->write( |System User: { sy-uname }|
+        )->write( |Invoice Date: { sy-datum DATE = ISO }|
+        )->write( |Due Date: { lv_due_date DATE = ISO }|
+        )->write( |System Time: { sy-uzeit TIME = ISO }|
+        )->write( |Return Code: { sy-subrc }|
+        )->write( |Discounted Price: { lv_discounted_price }| ).
+
+    " 4. Demonstrating CLEAR
+    CLEAR lv_final_amt.
+    out->write( |After CLEAR: { lv_final_amt }| ).
+
+  ENDMETHOD.
+
+ENDCLASS.
+
+
+OUTPUT: 
+Lesson 2: VARIABLES AND SYSTEM FIELDS
+Base Price: INR 2500.00
+GST(18%): INR 450
+Final amount: INR 2950
+---------------------------------------------------
+System User: CB9980005740
+Invoice Date: 2026-12-05
+Due Date: 2026-12-20
+System Time: 13:57:00
+Return Code: 0
+Discounted Price: 2250.00
+After CLEAR: 0

@@ -1,3 +1,5 @@
+" Syntax in ADT
+
 CLASS zcl_l1_syntax_01 DEFINITION
   PUBLIC
   FINAL

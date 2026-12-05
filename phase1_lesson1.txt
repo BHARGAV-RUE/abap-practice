@@ -1,0 +1,58 @@
+CLASS zcl_l1_syntax_01 DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+
+    INTERFACES if_oo_adt_classrun .
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_l1_syntax_01 IMPLEMENTATION.
+
+
+  METHOD if_oo_adt_classrun~main.
+* Full-line comment for this i use * ( Asterisk )
+    " 1. Chained DATA declaration (colon, comma, single period at the end)
+    DATA: lv_learner TYPE String VALUE 'Bhargav',
+          lv_system  TYPE c LENGTH 3 VALUE 'L03',
+          lv_phase   TYPE i VALUE 1,
+          lv_lesson  TYPE i VALUE 1,
+          lv_score   TYPE i,
+          lv_avg     TYPE i,
+          lv_lab1    TYPE i VALUE 42,
+          lv_lab2    TYPE i VALUE 46.
+
+    CONSTANTS: lc_collage TYPE string VALUE 'MLRIT'.
+
+    " 2. Arithmetic with mandatory spaces around '=' and '+'
+    lv_score = ( lv_phase + lv_lesson ) * 50.
+    lv_avg = ( lv_lab1 + lv_lab2 ) / 2.
+
+    " 3. Chained console output using out->write( )
+    out->write( 'LESSON 1: ABAP SYNTAX IN ECIPSE ADT' ).
+    out->write( |Learner : { lv_learner }| ).
+    out->write( |Connected To :  { lv_system }| ).
+    out->write( |Current step: Phase { lv_phase } - Lesson { lv_lesson }| ).
+    out->write( |Test Score: { lv_score }| ).
+    out->write( |Collage : { lc_collage }|
+        )->write( |Average: { lv_avg }| ).
+  ENDMETHOD.
+ENDCLASS.
+
+
+
+
+
+OUTPUT: 
+LESSON 1: ABAP SYNTAX IN ECIPSE ADT
+Learner : Bhargav
+Connected To :  L03
+Current step: Phase 1 - Lesson 1
+Test Score: 100
+Collage : MLRIT
+Average: 44

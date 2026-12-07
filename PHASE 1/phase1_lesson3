@@ -75,5 +75,46 @@ CLASS zcl_l3_control_loops_01 IMPLEMENTATION.
       ENDIF.
       out->write( |Runnint Iteration: { sy-index }| ).
     ENDDO.
+
+    " TASK
+    DATA(lv_i) = 1.
+    WHILE lv_i LE 10.
+      IF lv_i MOD 2 = 0.
+        out->write( |Even numbers: { lv_i }| ).
+      ENDIF.
+      lv_i += 1.
+    ENDWHILE.
   ENDMETHOD.
 ENDCLASS.
+
+OUTPUT: 
+Pass
+Sandbox Access
+Iteration: 1
+Iteration: 2
+Iteration: 3
+Iteration: 4
+Iteration: 5
+Iteration: 6
+Iteration: 7
+Iteration: 8
+Iteration: 9
+Iteration: 10
+while count: 1
+while count: 2
+while count: 3
+while count: 4
+odd numbers: 1
+odd numbers: 3
+odd numbers: 5
+Passed CHECK: 4
+Passed CHECK: 5
+Passed CHECK: 6
+Runnint Iteration: 1
+Runnint Iteration: 2
+Runnint Iteration: 3
+Even numbers: 2
+Even numbers: 4
+Even numbers: 6
+Even numbers: 8
+Even numbers: 10

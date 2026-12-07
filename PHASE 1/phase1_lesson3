@@ -1,0 +1,79 @@
+CLASS zcl_l3_control_loops_01 DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    INTERFACES if_oo_adt_classrun.
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_l3_control_loops_01 IMPLEMENTATION.
+  METHOD if_oo_adt_classrun~main.
+    " 1. Conditional Branching
+    " A. IF...ELSEIF...ELSE...ENDIF
+    DATA(lv_marks) = 50.
+    DATA lv_grade TYPE string.
+
+    IF lv_marks >= 75.
+      lv_grade = 'Distinction'.
+    ELSEIF lv_marks >= 40 AND lv_marks < 75.
+      lv_grade = 'Pass'.
+    ELSE.
+      lv_grade = 'Fail'.
+    ENDIF.
+    out->write( |{ lv_grade }| ).
+
+    " B. CASE...WHEN...WHENOTHERS...ENDCASE
+    DATA(lv_role) = 'DEV'.
+    DATA lv_access TYPE string.
+    CASE lv_role.
+      WHEN 'Admin'.
+        lv_access = 'Full Access'.
+      WHEN 'DEV' OR 'TEST'.
+        lv_access = 'Sandbox Access'.
+      WHEN OTHERS.
+        lv_access = 'Read Only'.
+    ENDCASE.
+    out->write( |{ lv_access }| ).
+
+    " 2. Loops (DO, WHILE)
+    " A. DO...ENDDO
+    DO 10 TIMES.
+      out->write( |Iteration: { sy-index }| ).
+    ENDDO.
+
+    " B. WHILE <CONDITION> ... ENDWHILE.
+    DATA(lv_num) = 1.
+    WHILE lv_num <= 4.
+      out->write( |while count: { lv_num }| ).
+      lv_num += 1.
+    ENDWHILE.
+
+    " 3. Loop control statements
+    " A. CONTINUE
+    DO 6 TIMES.
+      IF sy-index MOD 2 = 0.
+        CONTINUE.
+      ENDIF.
+      out->write( |odd numbers: {  sy-index }| ).
+    ENDDO.
+
+    " B. CHECK
+    DO 6 TIMES.
+      CHECK sy-index >= 4.
+      out->write( |Passed CHECK: { sy-index }| ).
+    ENDDO.
+
+    " C. EXIT
+    DO 6 TIMES.
+      IF sy-index = 4.
+        EXIT.
+      ENDIF.
+      out->write( |Runnint Iteration: { sy-index }| ).
+    ENDDO.
+  ENDMETHOD.
+ENDCLASS.

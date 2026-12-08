@@ -1,0 +1,139 @@
+CLASS zcl_l4_string_01 DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+
+    INTERFACES if_oo_adt_classrun .
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_l4_string_01 IMPLEMENTATION.
+
+
+  METHOD if_oo_adt_classrun~main.
+    " 1. String Literals
+    Data(lv_squote) = 'This is written in single quotes.'.
+    Data(lv_backticks) = `This is written      in backticks and   i have added new spaces`.
+    Data(lv_pipe) = |I am adding lv_quote inside here: { lv_squote }|.
+
+    out->write( |{ lv_squote }| ).
+    out->write( |{ lv_backticks }| ).
+    out->write( |{ lv_pipe }| ).
+
+    " 2. String Statements
+    " A. CONDENSE
+    Data lv_raw_text TYPE string VALUE ' SAP         ABAP     Cloud'.
+    CONDENSE lv_raw_text.
+    out->write( |Condensed text: { lv_raw_text }| ).
+
+    CONDENSE lv_raw_text NO-GAPS.
+    out->write( |Condensed text (NO GAPS): { lv_raw_text }| ).
+
+    " B. SPLIT
+    DATA(lv_csv) = 'Bhargav,Hyderabad,2026'.
+    DATA: lv_zname TYPE String,
+          lv_zzcity TYPE String,
+          lv_zyear TYPE String.
+    SPLIT lv_csv AT ',' INTO lv_zname lv_zzcity lv_zyear.
+    out->write( |After split: Name: { lv_zname }, City: { lv_zzcity }, Year: { lv_zyear } | ).
+
+
+    " C. REPLACE
+    DATA lv_msg TYPE string VALUE 'Java is fun, Java is powerfull.'.
+    REPLACE ALL OCCURRENCES OF 'Java' IN lv_msg WITH 'ABAP'.
+    IF sy-subrc = 0.
+        out->write( |Replaced string:  { lv_msg }| ).
+    ENDIF.
+
+    " D. FIND
+    FIND 'ABAP' in lv_msg.
+    IF sy-subrc = 0.
+        out->write( |Result: Found ABAP at { sy-fdpos }| ).
+    ELSE.
+        out->write( |Result: Not Found| ).
+    ENDIF.
+
+    " 3. Modern String functions
+    " A. string length and to uppercase and to lowercase
+    DATA(lv_state) = 'Telangana'.
+
+    out->write( |Original : { lv_state }, String length: { strlen( lv_state ) }| ).
+    out->write( |UPPER CASE conversion: { to_upper( lv_state ) }| ).
+    out->write( |LOWER CASE conversion: { to_lower( lv_state ) }| ).
+
+    " B. substring
+    DATA(lv_code) = substring( val = to_upper( lv_state ) off = 0 len = 3 ).
+    out->write( |State code: { lv_code }| ).
+
+    " C. Concatenation
+    DATA(lt_skills) = VALUE string_table( ( `Java` ) ( `ABAP` ) ( `Springboot` ) ).
+    DATA(lv_joined) = concat_lines_of( table = lt_skills sep = `|` ).
+    out->write( |Skills: { lv_joined }| ).
+
+
+    " 4. Template formating
+    DATA: lv_order_id TYPE c LENGTH 10 VALUE '0000010045',
+          lv_short_id TYPE c LENGTH 10 VALUE '45',
+          lv_zcity     TYPE string      VALUE 'Hyderabad',
+          lv_date     TYPE d           VALUE '20261208',
+          lv_time     TYPE t           VALUE '143015',
+          lv_balance  TYPE p LENGTH 8 DECIMALS 2 VALUE '12500.50'.
+    " A. ALPHA Formating
+    out->write( |ALPHA IN: { lv_order_id ALPHA = IN }| ).
+    out->write( |ALPHA OUT: {  lv_order_id ALPHA = OUT }| ).
+
+    " B. CASE Formating
+    out->write( |Upper Case: { lv_zcity CASE = UPPER }| ).
+    out->write( |Lower Case: { lv_zcity CASE = LOWER }| ).
+
+    " C. DATE and TIME Formating
+    out->write( |DATE = ISO { lv_date DATE = ISO }| ).
+    out->write( |TIME = ISO { lv_time TIME = ISO }| ).
+
+    " D. NUMBER & SIGN Formating
+    out->write( |Default Sign: { lv_balance }| ).
+    out->write( |SIGN = LEFT:  { lv_balance SIGN = LEFT }| ).
+
+    " E. WIDTH, ALIGN AND PADING Format
+    out->write( |Padded Box: [{ lv_zcity WIDTH = 15 ALIGN = CENTER PAD = '.' }] | ).
+
+    " TASK
+    DATA(lv_zcsv) = 'java,spring-boot,sap-abap'.
+    CONDENSE lv_zcsv NO-GAPS.
+    out->write( |Condensed No-gaps csv: { lv_zcsv }| ).
+    SPLIT lv_zcsv AT ',' into DATA(lv_skill1) DATA(lv_skill2) DATA(lv_skill3).
+    out->write( |Primary Skills: { lv_skill1 CASE = UPPER } { lv_skill2 CASE = UPPER } { lv_skill3 CASE = UPPER }| ).
+  ENDMETHOD.
+ENDCLASS.
+
+
+OUTPUT: 
+This is written in single quotes.
+This is written      in backticks and   i have added new spaces
+I am adding lv_quote inside here: This is written in single quotes.
+Condensed text: SAP ABAP Cloud
+Condensed text (NO GAPS): SAPABAPCloud
+After split: Name: Bhargav, City: Hyderabad, Year: 2026 
+Replaced string:  ABAP is fun, ABAP is powerfull.
+Result: Found ABAP at 9
+Original : Telangana, String length: 9
+UPPER CASE conversion: TELANGANA
+LOWER CASE conversion: telangana
+State code: TEL
+Skills: Java|ABAP|Springboot
+ALPHA IN: 0000010045
+ALPHA OUT: 10045     
+Upper Case: HYDERABAD
+Lower Case: hyderabad
+DATE = ISO 2026-12-08
+TIME = ISO 14:30:15
+Default Sign: 12500.50
+SIGN = LEFT:  12500.50
+Padded Box: [...Hyderabad...] 
+Condensed No-gaps csv: java,spring-boot,sap-abap
+Primary Skills: JAVA SPRING-BOOT SAP-ABAP

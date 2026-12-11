@@ -1,0 +1,98 @@
+CLASS zcl_l6_adv_tables_01 DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+
+    INTERFACES if_oo_adt_classrun .
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_l6_adv_tables_01 IMPLEMENTATION.
+
+
+  METHOD if_oo_adt_classrun~main.
+    TYPES: BEGIN OF ty_product,
+           prod_id TYPE c LENGTH 8,
+           category TYPE c LENGTH 10,
+           name TYPE string,
+           price TYPE p LENGTH 8 DECIMALS 2,
+    END of ty_product,
+
+    tt_sorted_prod TYPE SORTED TABLE OF ty_product with UNIQUE KEY prod_id WITH NON-UNIQUE SORTED KEY by_cat COMPONENTS category,
+
+    tt_hashed_prod TYPE HASHED TABLE OF ty_product WITH UNIQUE KEY prod_id.
+
+    " 1. SORTED TABLE
+    DATA(lt_sorted) = VALUE tt_sorted_prod(
+        ( prod_id = 'P003' category = 'HARDWARE' name = 'Mechnacial Keyboard' price = '4500.00' )
+        ( prod_id = 'P001' category = 'SOFTWARE' name = 'Cloud IDE license' price = '9200.00' )
+        ( prod_id = 'P004' category = 'HARDWARE' name = '27-inch Monitor' price = '18500.00' )
+        ( prod_id = 'P002' category = 'SOFTWARE' name = 'Database Add-on' price = '6000.00' )
+     ).
+
+     out->write( data = lt_sorted name = '1. Auto Sorted Table' ).
+
+     " 2.HASHED TABLE
+     DATA(lt_hashed) = VALUE tt_hashed_prod(
+        ( prod_id = 'P001' category = 'SOFTWARE' name = 'Cloud IDE license' price = '9200.00' )
+        ( prod_id = 'P002' category = 'SOFTWARE' name = 'Database Add-on' price = '6000.00' )
+    ).
+
+    IF line_exists( lt_hashed[ prod_id = 'P002' ] ).
+        out->write( |2. Hashed o(1) LOOKUP "{ lt_hashed[ prod_id = 'P002' ]-name }" | ).
+    ENDIF.
+
+    " 3. FILTER
+    DATA(lt_hardware) = FILTER #( lt_sorted USING KEY by_cat where category = CONV #( 'HARDWARE' ) ).
+    out->write( data = lt_hardware name = '3. Filtered Hardware Products' ).
+
+    " 4. FOR Expression
+    DATA(lt_prod_names) = VALUE string_table( FOR ls_p in lt_sorted ( ls_p-name ) ).
+    out->write( data = lt_prod_names name = '4. Mapped Product Names' ).
+
+    " 5. REDUCE
+    DATA(lv_total_val) = REDUCE #( INIT total = CONV decfloat34( 0 )
+                                        for row in lt_sorted next total = total + row-price ).
+
+    out->write( |5. Total Catlog value "{ lv_total_val }" | ).
+
+    " TASK
+    out->write( 'TASK' ).
+    DATA(lt_software) = FILTER #( lt_sorted USING KEY by_cat where category = CONV #( 'SOFTWARE' ) ).
+    DATA(lt_soft_names) = value string_table( For ls_s in lt_software ( | { ls_s-prod_id }: { ls_s-name }| ) ).
+    out->write( data = lt_soft_names name = 'Sorted Category (SOFTWARE)' ).
+
+    DATA(lv_total_soft_val) = REDUCE #( INIT total = CONV decfloat34( 0 ) for row in lt_software next total = total + row-price ).
+    out->write( |Total price of software based category products: { lv_total_soft_val }| ).
+
+  ENDMETHOD.
+ENDCLASS.
+
+OUTPUT: 
+1. Auto Sorted Table
+PROD_ID  CATEGORY  NAME                 PRICE    
+P001     SOFTWARE  Cloud IDE license    9200.0   
+P002     SOFTWARE  Database Add-on      6000.0   
+P003     HARDWARE  Mechnacial Keyboard  4500.0   
+P004     HARDWARE  27-inch Monitor      18500.0  
+2. Hashed o(1) LOOKUP "Database Add-on" 
+3. Filtered Hardware Products
+PROD_ID  CATEGORY  NAME                 PRICE    
+P003     HARDWARE  Mechnacial Keyboard  4500.0   
+P004     HARDWARE  27-inch Monitor      18500.0  
+4. Mapped Product Names
+Cloud IDE license    
+Database Add-on      
+Mechnacial Keyboard  
+27-inch Monitor      
+5. Total Catlog value "38200" 
+TASK
+Sorted Category (SOFTWARE)
+ P001: Cloud IDE license  
+ P002: Database Add-on    
+Total price of software based category products: 15200
